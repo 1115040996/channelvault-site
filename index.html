@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="description" content="ChannelVault downloads every video from a Telegram group or channel — resumable, deduplicated, and built for terabyte-sized archives." />
+<link rel="icon" href="data:," />
+<title>ChannelVault — Download every video from a Telegram group</title>
+<style>
+  :root{
+    --blue:#229ed9; --blue-dark:#1683b8; --blue-deep:#0e5f87; --blue-soft:#e8f5fc;
+    --ink:#12212c; --muted:#5a6d7a; --faint:#8ba0ae;
+    --line:#e2ebf1; --bg:#f6fafc; --card:#ffffff;
+    --green:#1da462; --amber:#e08a00; --red:#d64545;
+    --radius:18px;
+    --shadow:0 24px 60px -18px rgba(14,95,135,.28), 0 4px 16px rgba(14,95,135,.08);
+    --shadow-sm:0 2px 10px rgba(18,33,44,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI", Aptos, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  a{color:inherit}
+  button{font:inherit; cursor:pointer}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 24px}
+
+  /* ---------- Nav ---------- */
+  .nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(255,255,255,.86); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{display:flex; align-items:center; gap:28px; height:64px}
+  .logo{display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:700; font-size:18px; letter-spacing:-.02em}
+  .logo-mark{
+    width:34px; height:34px; border-radius:10px; flex:none;
+    background:linear-gradient(145deg,#37b6ee,var(--blue-dark));
+    display:grid; place-items:center; box-shadow:0 6px 14px -4px rgba(34,158,217,.55);
+  }
+  .nav-links{display:flex; gap:6px; margin-left:auto}
+  .nav-links a{
+    text-decoration:none; color:var(--muted); font-size:15px; font-weight:600;
+    padding:10px 14px; border-radius:10px; min-height:40px; display:inline-flex; align-items:center;
+  }
+  .nav-links a:hover{color:var(--ink); background:var(--blue-soft)}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:9px;
+    text-decoration:none; font-weight:700; border-radius:12px; border:1px solid transparent;
+    min-height:48px; padding:12px 22px; font-size:15.5px; transition:transform .15s, box-shadow .15s, background .15s;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--blue); color:#fff; box-shadow:0 10px 22px -8px rgba(34,158,217,.7)}
+  .btn-primary:hover{background:var(--blue-dark)}
+  .btn-ghost{background:#fff; color:var(--ink); border-color:var(--line); box-shadow:var(--shadow-sm)}
+  .btn-ghost:hover{border-color:#c4d9e6}
+  .btn-nav{min-height:42px; padding:9px 18px; font-size:14.5px; margin-left:8px}
+
+  /* ---------- Language switch ---------- */
+  .lang-switch{
+    display:flex; align-items:center; gap:2px; flex:none;
+    background:#fff; border:1px solid var(--line); border-radius:999px; padding:3px;
+    box-shadow:var(--shadow-sm);
+  }
+  .lang-switch button{
+    border:0; background:transparent; color:var(--muted); border-radius:999px;
+    padding:6px 12px; min-height:32px; font-size:13.5px; font-weight:700; line-height:1;
+  }
+  .lang-switch button:hover{color:var(--ink)}
+  .lang-switch button.active{background:var(--blue); color:#fff}
+  .lang-switch button.active:hover{color:#fff}
+
+  /* ---------- Hero ---------- */
+  .hero{position:relative; overflow:hidden; padding:76px 0 0; text-align:center}
+  .hero::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(640px 340px at 50% -80px, rgba(34,158,217,.20), transparent 70%),
+      radial-gradient(420px 260px at 88% 120px, rgba(34,158,217,.10), transparent 70%),
+      radial-gradient(420px 260px at 10% 160px, rgba(34,158,217,.08), transparent 70%);
+  }
+  .hero .wrap{position:relative}
+  .pill{
+    display:inline-flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--line);
+    border-radius:999px; padding:6px 14px 6px 8px; font-size:13.5px; font-weight:600; color:var(--muted);
+    box-shadow:var(--shadow-sm);
+  }
+  .pill b{background:var(--blue-soft); color:var(--blue-deep); border-radius:999px; padding:2px 9px; font-size:12.5px}
+  h1{
+    font-size:clamp(38px,6vw,64px); line-height:1.06; letter-spacing:-.032em; font-weight:800;
+    margin:26px auto 20px; max-width:820px; text-wrap:balance;
+  }
+  h1 .accent{color:var(--blue)}
+  .lede{font-size:clamp(17px,2.4vw,20.5px); color:var(--muted); max-width:640px; margin:0 auto 34px; text-wrap:balance}
+  .hero-cta{display:flex; gap:14px; justify-content:center; flex-wrap:wrap}
+  .hero-cta .btn{min-height:54px; padding:14px 28px; font-size:16.5px; border-radius:14px}
+  .hero-note{margin-top:18px; font-size:14px; color:var(--faint); font-weight:600}
+  .hero-note span{margin:0 4px}
+
+  /* ---------- App mockup ---------- */
+  .mockup-zone{padding:52px 0 8px; position:relative}
+  .app{
+    background:#fff; border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow);
+    text-align:left; overflow:hidden; max-width:1020px; margin:0 auto;
+  }
+  .app-titlebar{
+    display:flex; align-items:center; gap:12px; padding:11px 16px;
+    border-bottom:1px solid var(--line); background:#fbfdff;
+  }
+  .win-dots{display:flex; gap:8px}
+  .win-dots i{width:12px; height:12px; border-radius:50%; display:block}
+  .win-dots i:nth-child(1){background:#f26d6d}.win-dots i:nth-child(2){background:#f5bd4f}.win-dots i:nth-child(3){background:#3ecf6e}
+  .app-title{font-size:13.5px; font-weight:700; color:var(--muted)}
+  .app-title b{color:var(--ink)}
+  .app-live{
+    margin-left:auto; display:inline-flex; align-items:center; gap:7px;
+    font-size:12.5px; font-weight:700; color:var(--green);
+    background:#e7f7ee; border-radius:999px; padding:4px 11px;
+  }
+  .app-live i{width:7px; height:7px; border-radius:50%; background:var(--green); animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .app-body{display:grid; grid-template-columns:232px 1fr; min-height:430px}
+  .app-side{border-right:1px solid var(--line); background:#f8fbfd; padding:16px 12px; display:flex; flex-direction:column}
+  .side-label{font-size:11.5px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--faint); padding:2px 10px 10px}
+  .side-item{
+    display:flex; align-items:center; gap:9px; width:100%; text-align:left;
+    background:none; border:0; border-radius:10px; padding:9px 10px; min-height:40px;
+    font-size:14px; font-weight:600; color:var(--muted);
+  }
+  .side-item:hover{background:#eef5fa}
+  .side-item.active{background:var(--blue-soft); color:var(--blue-deep)}
+  .side-item .dot{width:8px; height:8px; border-radius:50%; flex:none}
+  .side-item .count{margin-left:auto; font-size:12.5px; font-weight:700; color:var(--faint); font-variant-numeric:tabular-nums}
+  .side-item.active .count{color:var(--blue-dark)}
+  .side-foot{margin-top:auto; border-top:1px solid var(--line); padding:14px 10px 2px; font-size:12.5px; color:var(--muted)}
+  .side-foot .path{font-weight:700; color:var(--ink); font-size:13px; word-break:break-all}
+  .disk-bar{height:6px; border-radius:99px; background:#e3edf4; margin:9px 0 7px; overflow:hidden}
+  .disk-bar i{display:block; height:100%; width:38%; border-radius:99px; background:linear-gradient(90deg,#37b6ee,var(--blue-dark))}
+  .app-main{padding:16px 18px 10px; min-width:0}
+  .app-toolbar{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:8px}
+  .app-toolbar h3{margin:0; font-size:16px; letter-spacing:-.01em}
+  .app-toolbar .sub{font-size:13px; color:var(--faint); font-weight:600}
+  .speed-chip{
+    margin-left:auto; font-size:13px; font-weight:800; color:var(--blue-deep);
+    background:var(--blue-soft); border-radius:999px; padding:6px 13px; font-variant-numeric:tabular-nums;
+  }
+  .task{
+    display:grid; grid-template-columns:38px 1fr auto; gap:13px; align-items:center;
+    padding:13px 8px; border-bottom:1px solid #eef4f8; border-radius:8px;
+  }
+  .task:last-child{border-bottom:0}
+  .task[hidden]{display:none}
+  .task-ico{
+    width:38px; height:38px; border-radius:10px; display:grid; place-items:center; flex:none;
+    background:var(--blue-soft); color:var(--blue-dark);
+  }
+  .task.done .task-ico{background:#e7f7ee; color:var(--green)}
+  .task.failed .task-ico{background:#fdecec; color:var(--red)}
+  .task.skipped .task-ico{background:#f1f4f6; color:var(--faint)}
+  .task-name{font-size:14.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .task-meta{font-size:12.5px; color:var(--faint); font-weight:600; margin-top:1px; font-variant-numeric:tabular-nums}
+  .progress{height:6px; border-radius:99px; background:#e8f0f5; margin-top:8px; overflow:hidden}
+  .progress i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#37b6ee,var(--blue-dark)); transition:width 1.4s cubic-bezier(.22,1,.36,1)}
+  .task.done .progress i{background:var(--green)}
+  .task.failed .progress i{background:var(--red)}
+  .task.skipped .progress i{background:#c9d6df}
+  .task-right{text-align:right; min-width:86px}
+  .task-pct{font-size:14.5px; font-weight:800; font-variant-numeric:tabular-nums}
+  .task-speed{font-size:12.5px; color:var(--faint); font-weight:600; font-variant-numeric:tabular-nums}
+  .task-speed.ok{color:var(--green)} .task-speed.err{color:var(--red)}
+  .app-statusbar{
+    display:flex; gap:18px; flex-wrap:wrap; padding:11px 18px; border-top:1px solid var(--line);
+    background:#fbfdff; font-size:12.5px; font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums;
+  }
+  .app-statusbar b{color:var(--ink)}
+  .mock-caption{text-align:center; color:var(--faint); font-size:13.5px; font-weight:600; margin:20px 0 0}
+
+  /* ---------- Sections ---------- */
+  section{padding:88px 0 8px}
+  .sec-head{max-width:680px; margin-bottom:44px}
+  .sec-head.center{margin-left:auto; margin-right:auto; text-align:center}
+  .eyebrow{font-size:13px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--blue-dark); margin-bottom:12px}
+  h2{font-size:clamp(30px,4.4vw,42px); line-height:1.12; letter-spacing:-.028em; font-weight:800; margin:0 0 14px; text-wrap:balance}
+  .sec-head p{font-size:17.5px; color:var(--muted); margin:0}
+
+  /* Features bento */
+  .features{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+  .feature{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:28px 26px; box-shadow:var(--shadow-sm);
+  }
+  .feature.wide{grid-column:span 2}
+  .feature h3{font-size:18.5px; letter-spacing:-.015em; margin:16px 0 8px}
+  .feature p{margin:0; color:var(--muted); font-size:15.5px}
+  .feature-ico{
+    width:46px; height:46px; border-radius:13px; display:grid; place-items:center;
+    background:var(--blue-soft); color:var(--blue-dark);
+  }
+  .resume-visual{margin-top:22px; background:#f8fbfd; border:1px solid var(--line); border-radius:13px; padding:16px 18px}
+  .resume-visual .row{display:flex; justify-content:space-between; font-size:13px; font-weight:700; color:var(--muted); margin-bottom:8px; font-variant-numeric:tabular-nums}
+  .resume-visual .row b{color:var(--ink)}
+  .resume-bar{height:9px; border-radius:99px; background:#e3edf4; overflow:hidden; display:flex}
+  .resume-bar .kept{background:var(--green); width:62%}
+  .resume-bar .new{background:linear-gradient(90deg,#37b6ee,var(--blue-dark)); width:21%}
+  .resume-legend{display:flex; gap:18px; margin-top:10px; font-size:12.5px; font-weight:600; color:var(--muted); flex-wrap:wrap}
+  .resume-legend i{width:9px; height:9px; border-radius:3px; display:inline-block; margin-right:6px}
+  .report-visual{margin-top:20px; display:grid; gap:8px; font-size:13.5px; font-weight:600}
+  .report-visual div{display:flex; justify-content:space-between; background:#f8fbfd; border:1px solid var(--line); border-radius:10px; padding:9px 13px; font-variant-numeric:tabular-nums}
+  .report-visual span{color:var(--muted)}
+  .report-visual .new-num{color:var(--blue-deep)}
+
+  /* Steps */
+  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; counter-reset:step}
+  .step{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:30px 26px; box-shadow:var(--shadow-sm); position:relative}
+  .step-num{
+    width:40px; height:40px; border-radius:50%; display:grid; place-items:center;
+    background:var(--blue); color:#fff; font-weight:800; font-size:17px;
+    box-shadow:0 8px 18px -6px rgba(34,158,217,.7); margin-bottom:18px;
+  }
+  .step h3{font-size:18.5px; margin:0 0 8px; letter-spacing:-.015em}
+  .step p{margin:0; color:var(--muted); font-size:15.5px}
+  .step code{
+    background:var(--blue-soft); color:var(--blue-deep); border-radius:6px;
+    padding:1px 7px; font-family:Consolas,"SF Mono",monospace; font-size:13.5px; font-weight:700;
+  }
+
+  /* Pricing */
+  .pricing{display:grid; grid-template-columns:1fr 1fr; gap:20px; max-width:860px; margin:0 auto; align-items:stretch}
+  .plan{background:var(--card); border:1px solid var(--line); border-radius:22px; padding:36px 34px; box-shadow:var(--shadow-sm); display:flex; flex-direction:column}
+  .plan.pro{border:2px solid var(--blue); box-shadow:0 22px 48px -18px rgba(34,158,217,.45); position:relative}
+  .plan-badge{
+    position:absolute; top:-15px; left:50%; transform:translateX(-50%);
+    background:var(--blue); color:#fff; font-size:12.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+    border-radius:999px; padding:6px 16px; white-space:nowrap;
+  }
+  .plan h3{font-size:19px; margin:0 0 6px}
+  .plan .plan-sub{color:var(--muted); font-size:15px; margin:0 0 24px}
+  .price{font-size:48px; font-weight:800; letter-spacing:-.03em; line-height:1}
+  .price small{font-size:16px; font-weight:700; color:var(--faint); letter-spacing:0}
+  .plan ul{list-style:none; margin:26px 0 32px; padding:0; display:grid; gap:12px}
+  .plan li{display:flex; gap:11px; font-size:15.5px; color:var(--ink); align-items:flex-start}
+  .plan li svg{flex:none; margin-top:3px; color:var(--green)}
+  .plan li span{color:var(--muted)}
+  .plan .btn{margin-top:auto; width:100%; min-height:52px}
+  .pricing-note{text-align:center; color:var(--faint); font-size:14px; font-weight:600; margin-top:24px}
+
+  /* FAQ */
+  .faq{max-width:780px; margin:0 auto; display:grid; gap:12px}
+  details{background:var(--card); border:1px solid var(--line); border-radius:15px; box-shadow:var(--shadow-sm); overflow:hidden}
+  summary{
+    list-style:none; cursor:pointer; padding:20px 24px; font-size:16.5px; font-weight:700;
+    display:flex; align-items:center; gap:14px; min-height:52px;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary .chev{margin-left:auto; flex:none; color:var(--faint); transition:transform .2s}
+  details[open ] summary .chev{transform:rotate(180deg)}
+  details .faq-body{padding:0 24px 22px; color:var(--muted); font-size:15.5px}
+  details .faq-body p{margin:0 0 10px}
+  details .faq-body p:last-child{margin:0}
+  details code{background:var(--blue-soft); color:var(--blue-deep); border-radius:6px; padding:1px 7px; font-family:Consolas,monospace; font-size:13.5px; font-weight:700}
+
+  /* Final CTA + footer */
+  .cta{
+    margin:88px 0 0; border-radius:26px; text-align:center; color:#fff; padding:64px 28px;
+    background:linear-gradient(140deg,#2aa9e2,var(--blue-dark) 55%,var(--blue-deep));
+    box-shadow:0 30px 60px -22px rgba(14,95,135,.55); position:relative; overflow:hidden;
+  }
+  .cta::before{content:""; position:absolute; inset:0; background:radial-gradient(520px 260px at 50% -60px, rgba(255,255,255,.28), transparent 70%)}
+  .cta h2{position:relative; color:#fff}
+  .cta p{position:relative; color:rgba(255,255,255,.85); font-size:17.5px; max-width:540px; margin:0 auto 32px}
+  .cta .btn{position:relative; background:#fff; color:var(--blue-deep); min-height:54px; padding:14px 30px; font-size:16.5px; border-radius:14px}
+  .cta .btn:hover{background:#eef7fd}
+  footer{padding:52px 0 44px; margin-top:72px; border-top:1px solid var(--line); background:#fff}
+  .foot-inner{display:flex; gap:32px; flex-wrap:wrap; align-items:flex-start}
+  .foot-brand{max-width:340px}
+  .foot-brand p{color:var(--muted); font-size:14.5px; margin:14px 0 0}
+  .foot-links{display:flex; gap:56px; margin-left:auto; flex-wrap:wrap}
+  .foot-links h4{font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); margin:4px 0 14px}
+  .foot-links a{display:flex; align-items:center; min-height:36px; text-decoration:none; color:var(--muted); font-size:15px; font-weight:600}
+  .foot-links a:hover{color:var(--blue-dark)}
+  .disclaimer{
+    margin-top:40px; padding-top:24px; border-top:1px solid var(--line);
+    color:var(--faint); font-size:13.5px; line-height:1.65;
+  }
+
+  /* Toast */
+  .toast{
+    position:fixed; left:50%; bottom:calc(24px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translate(-50%,16px); z-index:80; opacity:0; pointer-events:none;
+    background:var(--ink); color:#fff; font-size:14.5px; font-weight:600;
+    border-radius:13px; padding:14px 20px; box-shadow:0 18px 40px -10px rgba(0,0,0,.4);
+    transition:opacity .25s, transform .25s; max-width:min(92vw,440px); text-align:center;
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+
+  @media (max-width:900px){
+    .features{grid-template-columns:1fr 1fr}
+    .feature.wide{grid-column:span 2}
+    .steps{grid-template-columns:1fr}
+  }
+  @media (max-width:680px){
+    .wrap{padding:0 18px}
+    .nav-links{display:none}
+    .lang-switch{margin-left:auto}
+    .btn-nav{margin-left:0}
+    .hero{padding-top:52px}
+    .pill{font-size:12.5px; padding:5px 12px 5px 6px; white-space:nowrap}
+    .pill b{white-space:nowrap}
+    .app-title .group-name{display:none}
+    .hero-cta .btn{width:100%}
+    .app-body{grid-template-columns:1fr; min-height:0}
+    .app-side{border-right:0; border-bottom:1px solid var(--line); padding:12px}
+    .side-label{display:none}
+    .side-items{display:flex; flex-wrap:wrap; gap:6px}
+    .side-item{width:auto; padding:8px 12px; border:1px solid var(--line); background:#fff; min-height:38px; font-size:13.5px}
+    .side-item .count{margin-left:4px}
+    .side-foot{margin-top:12px}
+    .task{grid-template-columns:34px 1fr; gap:11px}
+    .task-right{grid-column:2; text-align:left; display:flex; gap:10px; align-items:baseline}
+    .features{grid-template-columns:1fr}
+    .feature.wide{grid-column:span 1}
+    .pricing{grid-template-columns:1fr}
+    section{padding-top:64px}
+    .foot-links{margin-left:0}
+  }
+  @media (max-width:560px){
+    .btn-nav{display:none}
+    .logo{font-size:16.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .app-live i{animation:none}
+    .progress i{transition:none}
+    .btn,.toast,summary .chev{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="logo" href="#" aria-label="ChannelVault home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M21.9 4.6 19 18.3c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6L18.5 6c.4-.3-.1-.5-.6-.2L7.6 12.3 3.2 10.9c-1-.3-1-1 .2-1.4l17.3-6.7c.8-.3 1.5.2 1.2 1.8Z" fill="#fff"/></svg>
+      </span>
+      ChannelVault
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#how" data-i18n="nav.how">How it works</a>
+      <a href="#pricing" data-i18n="nav.pricing">Pricing</a>
+      <a href="#faq" data-i18n="nav.faq">FAQ</a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Language / 语言">
+      <button type="button" data-lang-btn="en" class="active" aria-pressed="true">EN</button>
+      <button type="button" data-lang-btn="zh" aria-pressed="false">中文</button>
+    </div>
+    <a class="btn btn-primary btn-nav" href="#" data-placeholder="download" data-i18n="nav.download">Download</a>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <div class="hero">
+    <div class="wrap">
+      <span class="pill"><b data-i18n="hero.pillBadge">Windows app</b> <span data-i18n="hero.pillText">For your groups &amp; channels</span></span>
+      <h1 data-i18n-html="hero.h1">Download <span class="accent">every video</span> from a Telegram group.</h1>
+      <p class="lede" data-i18n="hero.lede">Resumable, deduplicated, and built for terabyte-sized archives — not one-off saves.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#" data-placeholder="download">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg>
+          <span data-i18n="hero.download">Download for Windows</span>
+        </a>
+        <a class="btn btn-ghost" href="#" data-placeholder="buy" data-i18n="hero.buy">Buy Pro — $24.99</a>
+      </div>
+      <p class="hero-note" data-i18n-html="hero.note">Free version included <span>·</span> Windows 10/11 <span>·</span> No account needed to try</p>
+
+      <!-- App mockup -->
+      <div class="mockup-zone">
+        <div class="app" role="img" id="appMockup" aria-label="ChannelVault main window showing 5,300 download tasks with progress bars and speeds">
+          <div class="app-titlebar">
+            <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="app-title"><b>ChannelVault</b><span class="group-name" data-i18n="mock.groupName"> — Course Archive Group</span></span>
+            <span class="app-live"><i></i><span data-i18n="mock.downloading">Downloading</span></span>
+          </div>
+          <div class="app-body">
+            <aside class="app-side">
+              <div class="side-label" data-i18n="mock.library">Library</div>
+              <div class="side-items" id="sideItems">
+                <button class="side-item active" data-filter="all"><span class="dot" style="background:var(--blue)"></span><span data-i18n="side.all">All tasks</span><span class="count">5,300</span></button>
+                <button class="side-item" data-filter="downloading"><span class="dot" style="background:var(--blue)"></span><span data-i18n="side.downloading">Downloading</span><span class="count">3</span></button>
+                <button class="side-item" data-filter="queued"><span class="dot" style="background:var(--amber)"></span><span data-i18n="side.queued">Queued</span><span class="count">297</span></button>
+                <button class="side-item" data-filter="done"><span class="dot" style="background:var(--green)"></span><span data-i18n="side.done">Completed</span><span class="count">4,850</span></button>
+                <button class="side-item" data-filter="failed"><span class="dot" style="background:var(--red)"></span><span data-i18n="side.failed">Failed</span><span class="count">12</span></button>
+                <button class="side-item" data-filter="skipped"><span class="dot" style="background:#b7c8d3"></span><span data-i18n="side.skipped">Skipped</span><span class="count">138</span></button>
+              </div>
+              <div class="side-foot">
+                <div data-i18n="mock.saveTo">Save to</div>
+                <div class="path">D:\TG Archive</div>
+                <div class="disk-bar"><i></i></div>
+                <div data-i18n="mock.diskFree">1.84 TB free of 4 TB</div>
+              </div>
+            </aside>
+            <div class="app-main">
+              <div class="app-toolbar">
+                <h3 id="taskHeading">All tasks</h3>
+                <span class="sub" id="taskSub">5,300 videos · 1.21 TB total</span>
+                <span class="speed-chip">↓ 86.4 MB/s</span>
+              </div>
+              <div id="taskList">
+                <div class="task downloading" data-status="downloading">
+                  <span class="task-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></span>
+                  <div>
+                    <div class="task-name">module-07-advanced-techniques.mp4</div>
+                    <div class="task-meta" data-i18n="task.t1meta">2.41 GB · 1.98 GB downloaded</div>
+                    <div class="progress"><i data-w="82" style="width:0"></i></div>
+                  </div>
+                  <div class="task-right"><div class="task-pct">82%</div><div class="task-speed">34.2 MB/s</div></div>
+                </div>
+                <div class="task downloading" data-status="downloading">
+                  <span class="task-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></span>
+                  <div>
+                    <div class="task-name">workshop-recording-2026-11-18.mp4</div>
+                    <div class="task-meta" data-i18n="task.t2meta">4.07 GB · 2.32 GB downloaded</div>
+                    <div class="progress"><i data-w="57" style="width:0"></i></div>
+                  </div>
+                  <div class="task-right"><div class="task-pct">57%</div><div class="task-speed">31.8 MB/s</div></div>
+                </div>
+                <div class="task downloading" data-status="downloading">
+                  <span class="task-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></span>
+                  <div>
+                    <div class="task-name">guest-lecture-part-3.mp4</div>
+                    <div class="task-meta" data-i18n="task.t3meta">1.63 GB · 0.39 GB downloaded</div>
+                    <div class="progress"><i data-w="24" style="width:0"></i></div>
+                  </div>
+                  <div class="task-right"><div class="task-pct">24%</div><div class="task-speed">20.4 MB/s</div></div>
+                </div>
+                <div class="task queued" data-status="queued">
+                  <span class="task-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+                  <div>
+                    <div class="task-name">module-08-case-studies.mp4</div>
+                    <div class="task-meta" data-i18n="task.t4meta">2.88 GB · waiting in queue</div>
+                    <div class="progress"><i style="width:0"></i></div>
+                  </div>
+                  <div class="task-right"><div class="task-pct">—</div><div class="task-speed" data-i18n="task.queuedLabel">Queued</div></div>
+                </div>
+                <div class="task done" data-status="done">
+                  <span class="task-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg></span>
+                  <div>
+                    <div class="task-name">module-06-fundamentals.mp4</div>
+                    <div class="task-meta" data-i18n="task.t5meta">1.92 GB · saved to D:\TG Archive</div>
+                    <div class="progress"><i data-w="100" style="width:0"></i></div>
+                  </div>
+                  <div class="task-right"><div class="task-pct">100%</div><div class="task-speed ok" data-i18n="task.doneLabel">Done</div></div>
+                </div>
+                <div class="task failed" data-status="failed">
+                  <span class="task-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 7v6m0 4v.5"/><circle cx="12" cy="12" r="8.5"/></svg></span>
+                  <div>
+                    <div class="task-name">field-trip-raw-footage.mov</div>
+                    <div class="task-meta" data-i18n="task.t6meta">6.15 GB · connection lost — will retry</div>
+                    <div class="progress"><i data-w="41" style="width:0"></i></div>
+                  </div>
+                  <div class="task-right"><div class="task-pct">41%</div><div class="task-speed err" data-i18n="task.retryLabel">Retry queued</div></div>
+                </div>
+                <div class="task skipped" data-status="skipped">
+                  <span class="task-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" opacity=".0"/><path d="M6 6l12 12M18 6 6 18"/></svg></span>
+                  <div>
+                    <div class="task-name">announcement-pinned-video.mp4</div>
+                    <div class="task-meta" data-i18n="task.t7meta">Already in your archive — skipped</div>
+                    <div class="progress"><i data-w="100" style="width:0"></i></div>
+                  </div>
+                  <div class="task-right"><div class="task-pct">—</div><div class="task-speed" data-i18n="task.dupLabel">Duplicate</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="app-statusbar">
+            <span data-i18n-html="status.completed"><b>4,850</b> completed</span>
+            <span data-i18n-html="status.queued"><b>297</b> queued</span>
+            <span data-i18n-html="status.skipped"><b>138</b> duplicates skipped</span>
+            <span style="margin-left:auto" data-i18n-html="status.eta">ETA <b>2 h 14 min</b></span>
+          </div>
+        </div>
+        <p class="mock-caption" data-i18n="mock.caption">One group, 5,300 videos, a single queue — close the laptop, reopen it, and it picks up exactly where it left off.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow" data-i18n="features.eyebrow">Features</div>
+        <h2 data-i18n="features.h2">Built for the whole archive, not the next file</h2>
+        <p data-i18n="features.p">Browser extensions save one video at a time and die with the tab. ChannelVault is a desktop downloader designed around one job: getting an entire group onto your disk, reliably.</p>
+      </div>
+      <div class="features">
+        <article class="feature wide">
+          <span class="feature-ico"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/><path d="M12 8v4l3 2"/></svg></span>
+          <h3 data-i18n="f1.h3">True resume</h3>
+          <p data-i18n-html="f1.p">Every file downloads in chunks with a persistent progress record. Lose power, close the app, reboot Windows — the next launch continues from the last byte, not from zero. A 6&nbsp;GB video interrupted at 90% keeps its 90%.</p>
+          <div class="resume-visual" aria-hidden="true">
+            <div class="row"><span>workshop-recording.mp4</span><b data-i18n="f1.resumeRow">83% · resumed after restart</b></div>
+            <div class="resume-bar"><span class="kept"></span><span class="new"></span></div>
+            <div class="resume-legend">
+              <span><i style="background:var(--green)"></i><span data-i18n="f1.legendKept">Kept from before the restart</span></span>
+              <span><i style="background:var(--blue)"></i><span data-i18n="f1.legendNow">Downloading now</span></span>
+            </div>
+          </div>
+        </article>
+        <article class="feature">
+          <span class="feature-ico"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 7.7-7 9.5C8 18.7 5 15.6 5 11V6l7-3Z"/><path d="m9 11.5 2.2 2.2L15.5 9.5"/></svg></span>
+          <h3 data-i18n="f2.h3">Never downloads twice</h3>
+          <p data-i18n="f2.p">A local registry remembers every message you've already saved. Re-scan a group months later and ChannelVault fetches only what's new — duplicates are skipped before a single byte moves.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-ico"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6V3Z"/><path d="M15 3v4h4M9.5 12h6M9.5 16h6"/></svg></span>
+          <h3 data-i18n="f3.h3">Reconciliation report</h3>
+          <p data-i18n="f3.p">Before anything downloads, a scan compares the group against your archive and shows exactly what's missing. You approve the difference — nothing more, nothing less.</p>
+          <div class="report-visual" aria-hidden="true">
+            <div><span data-i18n="f3.found">Found in group</span><b>5,300</b></div>
+            <div><span data-i18n="f3.onDisk">Already on disk</span><b>4,988</b></div>
+            <div><span data-i18n="f3.new">New to download</span><b class="new-num">312</b></div>
+          </div>
+        </article>
+        <article class="feature">
+          <span class="feature-ico"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+          <h3 data-i18n="f4.h3">Thousands of tasks</h3>
+          <p data-i18n="f4.p">A queue built for five-figure task lists. Filter by status, pause and resume whole batches, and let parallel downloads saturate your connection without freezing the window.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-ico"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.2" r="1.6" fill="currentColor" stroke="none"/></svg></span>
+          <h3 data-i18n="f5.h3">Your account, your disk</h3>
+          <p data-i18n="f5.p">ChannelVault signs in with your own Telegram session, stored only on your PC. No relay servers, no uploads, no third party between you and your files.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-ico"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 7.7-7 9.5C8 18.7 5 15.6 5 11V6l7-3Z"/><path d="M9.5 9.5l5 5m0-5-5 5"/></svg></span>
+          <h3 data-i18n="f6.h3">Respects protection</h3>
+          <p data-i18n="f6.p">Groups with content protection enabled are detected and skipped — never bypassed. ChannelVault only saves what Telegram already lets you save.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head center">
+        <div class="eyebrow" data-i18n="how.eyebrow">How it works</div>
+        <h2 data-i18n="how.h2">From install to archive in three steps</h2>
+        <p data-i18n="how.p">No command line, no scripts, no Docker. If you can use Telegram, you can use ChannelVault.</p>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <div class="step-num">1</div>
+          <h3 data-i18n="s1.h3">Get a free api_id</h3>
+          <p data-i18n-html="s1.p">Telegram asks every third-party app for a free <code>api_id</code>. The built-in wizard walks you through <code>my.telegram.org</code> — it takes about a minute, once, and the key stays on your machine.</p>
+        </article>
+        <article class="step">
+          <div class="step-num">2</div>
+          <h3 data-i18n="s2.h3">Scan your group</h3>
+          <p data-i18n="s2.p">Pick a group or channel and run a scan. You get a reconciliation report first: how many videos exist, how many you already have, and exactly what would download.</p>
+        </article>
+        <article class="step">
+          <div class="step-num">3</div>
+          <h3 data-i18n="s3.h3">Let it run</h3>
+          <p data-i18n="s3.p">Start the queue and minimize to the tray. Come back next week, re-scan, and incremental sync pulls down only the new arrivals.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing">
+    <div class="wrap">
+      <div class="sec-head center">
+        <div class="eyebrow" data-i18n="pricing.eyebrow">Pricing</div>
+        <h2 data-i18n="pricing.h2">Free to archive. Pro to go faster.</h2>
+        <p data-i18n="pricing.p">The free version is a real downloader, not a demo with a daily cap. Pro is a one-time purchase — no subscription, ever.</p>
+      </div>
+      <div class="pricing">
+        <article class="plan">
+          <h3 data-i18n="plan.freeName">Free</h3>
+          <p class="plan-sub" data-i18n="plan.freeSub">Everything you need to archive a group.</p>
+          <div class="price">$0</div>
+          <ul>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg><span data-i18n-html="plan.free1"><b>1</b> download at a time</span></li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg><span data-i18n="plan.free2">Full group &amp; channel scanning</span></li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg><span data-i18n="plan.free3">Reconciliation report</span></li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg><span data-i18n="plan.free4">True resume &amp; deduplication</span></li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg><span data-i18n="plan.free5">No daily limits, no watermarks</span></li>
+          </ul>
+          <a class="btn btn-ghost" href="#" data-placeholder="download" data-i18n="plan.freeBtn">Download free</a>
+        </article>
+        <article class="plan pro">
+          <span class="plan-badge" data-i18n="plan.badge">One-time purchase</span>
+          <h3>Pro</h3>
+          <p class="plan-sub" data-i18n="plan.proSub">For terabyte archives and weekly syncs.</p>
+          <div class="price">$24.99 <small data-i18n="plan.once">once</small></div>
+          <ul>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg><span data-i18n-html="plan.pro1"><b>5</b> parallel downloads</span></li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg><span data-i18n="plan.pro2">Incremental sync — only new videos</span></li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg><span data-i18n="plan.pro3">Everything in Free</span></li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg><span data-i18n="plan.pro4">Priority support</span></li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg><span data-i18n="plan.pro5">Lifetime updates included</span></li>
+          </ul>
+          <a class="btn btn-primary" href="#" data-placeholder="buy" data-i18n="hero.buy">Buy Pro — $24.99</a>
+        </article>
+      </div>
+      <p class="pricing-note" data-i18n="pricing.note">Pay once, keep it forever. No subscription, no renewal reminders.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head center">
+        <div class="eyebrow" data-i18n="faq.eyebrow">FAQ</div>
+        <h2 data-i18n="faq.h2">Questions, answered straight</h2>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary><span data-i18n="q1.q">How do I get an api_id, and why do I need one?</span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg>
+          </summary>
+          <div class="faq-body">
+            <p data-i18n-html="q1.p1">Telegram requires every third-party app to identify itself with a free <code>api_id</code> and <code>api_hash</code>, issued per user at <code>my.telegram.org</code>. It's how Telegram keeps apps accountable without banning them.</p>
+            <p data-i18n="q1.p2">ChannelVault's setup wizard opens the right page and shows you exactly what to copy. The whole thing takes about a minute, you only do it once, and your keys are stored locally — they're never sent to us.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span data-i18n="q2.q">Will my Telegram account get banned?</span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg>
+          </summary>
+          <div class="faq-body">
+            <p data-i18n="q2.p1">ChannelVault uses Telegram's official client API — the same one the desktop app uses — and downloads only from groups and channels your account already belongs to. It paces requests and backs off automatically when Telegram asks it to slow down (FloodWait), instead of hammering the servers.</p>
+            <p data-i18n="q2.p2">That said, no third-party tool can promise zero risk. Downloading at extreme volumes around the clock is the behavior most likely to draw attention, so the built-in speed controls exist for a reason. Use them sensibly and you're using the API the way it was designed to be used.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span data-i18n="q3.q">Can it download from content-protected groups?</span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg>
+          </summary>
+          <div class="faq-body">
+            <p data-i18n="q3.p1">No — and that's deliberate. If a group or channel has content protection turned on, ChannelVault detects it, tells you, and skips it. We don't bypass Telegram's protections, and tools that claim to are putting your account at risk.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span data-i18n="q4.q">What if a download is interrupted halfway?</span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg>
+          </summary>
+          <div class="faq-body">
+            <p data-i18n="q4.p1">Nothing is lost. Files download in chunks and progress is written to disk continuously, so a crash, a reboot, or a dropped connection resumes from the last completed chunk — even for multi-gigabyte videos. Failed tasks retry automatically and stay visible in the Failed list until they succeed.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span data-i18n="q5.q">What's the refund policy?</span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg>
+          </summary>
+          <div class="faq-body">
+            <p data-i18n="q5.p1">Pro comes with a 30-day money-back guarantee. If ChannelVault doesn't work for your setup, email us within 30 days of purchase and we'll refund you in full — no exit interview, no retention script. The free version has no time limit, so you can verify everything works before paying a cent.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span data-i18n="q6.q">Is my session or data uploaded anywhere?</span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg>
+          </summary>
+          <div class="faq-body">
+            <p data-i18n="q6.p1">No. Your Telegram session, your api_id, your download registry, and your files all live on your PC. ChannelVault talks directly to Telegram's servers; there is no ChannelVault cloud in between. The only network check besides Telegram is license validation for Pro.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <div class="wrap">
+    <div class="cta">
+      <h2 data-i18n="cta.h2">Your archive is one scan away.</h2>
+      <p data-i18n="cta.p">Download the free version, point it at a group, and see the reconciliation report for yourself.</p>
+      <a class="btn" href="#" data-placeholder="download">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg>
+        <span data-i18n="hero.download">Download for Windows</span>
+      </a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-inner">
+      <div class="foot-brand">
+        <a class="logo" href="#">
+          <span class="logo-mark" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M21.9 4.6 19 18.3c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6L18.5 6c.4-.3-.1-.5-.6-.2L7.6 12.3 3.2 10.9c-1-.3-1-1 .2-1.4l17.3-6.7c.8-.3 1.5.2 1.2 1.8Z" fill="#fff"/></svg>
+          </span>
+          ChannelVault
+        </a>
+        <p data-i18n="foot.tagline">The desktop downloader for whole Telegram groups — resumable, deduplicated, terabyte-ready.</p>
+      </div>
+      <div class="foot-links">
+        <div>
+          <h4 data-i18n="foot.product">Product</h4>
+          <a href="#features" data-i18n="nav.features">Features</a>
+          <a href="#how" data-i18n="nav.how">How it works</a>
+          <a href="#pricing" data-i18n="nav.pricing">Pricing</a>
+        </div>
+        <div>
+          <h4 data-i18n="foot.support">Support</h4>
+          <a href="#faq" data-i18n="nav.faq">FAQ</a>
+          <a href="#" data-placeholder="download" data-i18n="nav.download">Download</a>
+          <a href="#" data-placeholder="buy" data-i18n="foot.buyPro">Buy Pro</a>
+        </div>
+      </div>
+    </div>
+    <p class="disclaimer" data-i18n="foot.disclaimer">
+      ChannelVault is an independent tool and is not affiliated with, endorsed by, or sponsored by Telegram.
+      Only download content you have the right to save, and respect the rules of the groups and channels you belong to.
+      Content-protected groups are skipped, never bypassed.
+    </p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  // ---------- i18n ----------
+  var I18N = {
+    en: {
+      'meta.title': 'ChannelVault — Download every video from a Telegram group',
+      'meta.desc': 'ChannelVault downloads every video from a Telegram group or channel — resumable, deduplicated, and built for terabyte-sized archives.',
+      'mock.aria': 'ChannelVault main window showing 5,300 download tasks with progress bars and speeds',
+      'nav.features': 'Features',
+      'nav.how': 'How it works',
+      'nav.pricing': 'Pricing',
+      'nav.faq': 'FAQ',
+      'nav.download': 'Download',
+      'hero.pillBadge': 'Windows app',
+      'hero.pillText': 'For your groups & channels',
+      'hero.h1': 'Download <span class="accent">every video</span> from a Telegram group.',
+      'hero.lede': 'Resumable, deduplicated, and built for terabyte-sized archives — not one-off saves.',
+      'hero.download': 'Download for Windows',
+      'hero.buy': 'Buy Pro — $24.99',
+      'hero.note': 'Free version included <span>·</span> Windows 10/11 <span>·</span> No account needed to try',
+      'mock.groupName': ' — Course Archive Group',
+      'mock.downloading': 'Downloading',
+      'mock.library': 'Library',
+      'side.all': 'All tasks',
+      'side.downloading': 'Downloading',
+      'side.queued': 'Queued',
+      'side.done': 'Completed',
+      'side.failed': 'Failed',
+      'side.skipped': 'Skipped',
+      'mock.saveTo': 'Save to',
+      'mock.diskFree': '1.84 TB free of 4 TB',
+      'task.t1meta': '2.41 GB · 1.98 GB downloaded',
+      'task.t2meta': '4.07 GB · 2.32 GB downloaded',
+      'task.t3meta': '1.63 GB · 0.39 GB downloaded',
+      'task.t4meta': '2.88 GB · waiting in queue',
+      'task.queuedLabel': 'Queued',
+      'task.t5meta': '1.92 GB · saved to D:\\TG Archive',
+      'task.doneLabel': 'Done',
+      'task.t6meta': '6.15 GB · connection lost — will retry',
+      'task.retryLabel': 'Retry queued',
+      'task.t7meta': 'Already in your archive — skipped',
+      'task.dupLabel': 'Duplicate',
+      'status.completed': '<b>4,850</b> completed',
+      'status.queued': '<b>297</b> queued',
+      'status.skipped': '<b>138</b> duplicates skipped',
+      'status.eta': 'ETA <b>2 h 14 min</b>',
+      'mock.caption': 'One group, 5,300 videos, a single queue — close the laptop, reopen it, and it picks up exactly where it left off.',
+      'features.eyebrow': 'Features',
+      'features.h2': 'Built for the whole archive, not the next file',
+      'features.p': 'Browser extensions save one video at a time and die with the tab. ChannelVault is a desktop downloader designed around one job: getting an entire group onto your disk, reliably.',
+      'f1.h3': 'True resume',
+      'f1.p': 'Every file downloads in chunks with a persistent progress record. Lose power, close the app, reboot Windows — the next launch continues from the last byte, not from zero. A 6&nbsp;GB video interrupted at 90% keeps its 90%.',
+      'f1.resumeRow': '83% · resumed after restart',
+      'f1.legendKept': 'Kept from before the restart',
+      'f1.legendNow': 'Downloading now',
+      'f2.h3': 'Never downloads twice',
+      'f2.p': 'A local registry remembers every message you\u2019ve already saved. Re-scan a group months later and ChannelVault fetches only what\u2019s new — duplicates are skipped before a single byte moves.',
+      'f3.h3': 'Reconciliation report',
+      'f3.p': 'Before anything downloads, a scan compares the group against your archive and shows exactly what\u2019s missing. You approve the difference — nothing more, nothing less.',
+      'f3.found': 'Found in group',
+      'f3.onDisk': 'Already on disk',
+      'f3.new': 'New to download',
+      'f4.h3': 'Thousands of tasks',
+      'f4.p': 'A queue built for five-figure task lists. Filter by status, pause and resume whole batches, and let parallel downloads saturate your connection without freezing the window.',
+      'f5.h3': 'Your account, your disk',
+      'f5.p': 'ChannelVault signs in with your own Telegram session, stored only on your PC. No relay servers, no uploads, no third party between you and your files.',
+      'f6.h3': 'Respects protection',
+      'f6.p': 'Groups with content protection enabled are detected and skipped — never bypassed. ChannelVault only saves what Telegram already lets you save.',
+      'how.eyebrow': 'How it works',
+      'how.h2': 'From install to archive in three steps',
+      'how.p': 'No command line, no scripts, no Docker. If you can use Telegram, you can use ChannelVault.',
+      's1.h3': 'Get a free api_id',
+      's1.p': 'Telegram asks every third-party app for a free <code>api_id</code>. The built-in wizard walks you through <code>my.telegram.org</code> — it takes about a minute, once, and the key stays on your machine.',
+      's2.h3': 'Scan your group',
+      's2.p': 'Pick a group or channel and run a scan. You get a reconciliation report first: how many videos exist, how many you already have, and exactly what would download.',
+      's3.h3': 'Let it run',
+      's3.p': 'Start the queue and minimize to the tray. Come back next week, re-scan, and incremental sync pulls down only the new arrivals.',
+      'pricing.eyebrow': 'Pricing',
+      'pricing.h2': 'Free to archive. Pro to go faster.',
+      'pricing.p': 'The free version is a real downloader, not a demo with a daily cap. Pro is a one-time purchase — no subscription, ever.',
+      'pricing.note': 'Pay once, keep it forever. No subscription, no renewal reminders.',
+      'plan.freeName': 'Free',
+      'plan.freeSub': 'Everything you need to archive a group.',
+      'plan.free1': '<b>1</b> download at a time',
+      'plan.free2': 'Full group & channel scanning',
+      'plan.free3': 'Reconciliation report',
+      'plan.free4': 'True resume & deduplication',
+      'plan.free5': 'No daily limits, no watermarks',
+      'plan.freeBtn': 'Download free',
+      'plan.badge': 'One-time purchase',
+      'plan.proSub': 'For terabyte archives and weekly syncs.',
+      'plan.once': 'once',
+      'plan.pro1': '<b>5</b> parallel downloads',
+      'plan.pro2': 'Incremental sync — only new videos',
+      'plan.pro3': 'Everything in Free',
+      'plan.pro4': 'Priority support',
+      'plan.pro5': 'Lifetime updates included',
+      'faq.eyebrow': 'FAQ',
+      'faq.h2': 'Questions, answered straight',
+      'q1.q': 'How do I get an api_id, and why do I need one?',
+      'q1.p1': 'Telegram requires every third-party app to identify itself with a free <code>api_id</code> and <code>api_hash</code>, issued per user at <code>my.telegram.org</code>. It\u2019s how Telegram keeps apps accountable without banning them.',
+      'q1.p2': 'ChannelVault\u2019s setup wizard opens the right page and shows you exactly what to copy. The whole thing takes about a minute, you only do it once, and your keys are stored locally — they\u2019re never sent to us.',
+      'q2.q': 'Will my Telegram account get banned?',
+      'q2.p1': 'ChannelVault uses Telegram\u2019s official client API — the same one the desktop app uses — and downloads only from groups and channels your account already belongs to. It paces requests and backs off automatically when Telegram asks it to slow down (FloodWait), instead of hammering the servers.',
+      'q2.p2': 'That said, no third-party tool can promise zero risk. Downloading at extreme volumes around the clock is the behavior most likely to draw attention, so the built-in speed controls exist for a reason. Use them sensibly and you\u2019re using the API the way it was designed to be used.',
+      'q3.q': 'Can it download from content-protected groups?',
+      'q3.p1': 'No — and that\u2019s deliberate. If a group or channel has content protection turned on, ChannelVault detects it, tells you, and skips it. We don\u2019t bypass Telegram\u2019s protections, and tools that claim to are putting your account at risk.',
+      'q4.q': 'What if a download is interrupted halfway?',
+      'q4.p1': 'Nothing is lost. Files download in chunks and progress is written to disk continuously, so a crash, a reboot, or a dropped connection resumes from the last completed chunk — even for multi-gigabyte videos. Failed tasks retry automatically and stay visible in the Failed list until they succeed.',
+      'q5.q': 'What\u2019s the refund policy?',
+      'q5.p1': 'Pro comes with a 30-day money-back guarantee. If ChannelVault doesn\u2019t work for your setup, email us within 30 days of purchase and we\u2019ll refund you in full — no exit interview, no retention script. The free version has no time limit, so you can verify everything works before paying a cent.',
+      'q6.q': 'Is my session or data uploaded anywhere?',
+      'q6.p1': 'No. Your Telegram session, your api_id, your download registry, and your files all live on your PC. ChannelVault talks directly to Telegram\u2019s servers; there is no ChannelVault cloud in between. The only network check besides Telegram is license validation for Pro.',
+      'cta.h2': 'Your archive is one scan away.',
+      'cta.p': 'Download the free version, point it at a group, and see the reconciliation report for yourself.',
+      'foot.tagline': 'The desktop downloader for whole Telegram groups — resumable, deduplicated, terabyte-ready.',
+      'foot.product': 'Product',
+      'foot.support': 'Support',
+      'foot.buyPro': 'Buy Pro',
+      'foot.disclaimer': 'ChannelVault is an independent tool and is not affiliated with, endorsed by, or sponsored by Telegram. Only download content you have the right to save, and respect the rules of the groups and channels you belong to. Content-protected groups are skipped, never bypassed.',
+      'toast.buy': 'Checkout isn\u2019t live yet — Pro will be $24.99, one-time.',
+      'toast.download': 'The Windows download isn\u2019t live yet — check back soon.'
+    },
+    zh: {
+      'meta.title': 'ChannelVault — 下载 Telegram 群里的每一个视频',
+      'meta.desc': 'ChannelVault 下载 Telegram 群组或频道里的每一个视频——断点续传、自动去重，专为 TB 级归档而生。',
+      'mock.aria': 'ChannelVault 主窗口，显示 5,300 个带进度条和速度的下载任务',
+      'nav.features': '功能',
+      'nav.how': '使用方法',
+      'nav.pricing': '价格',
+      'nav.faq': '常见问题',
+      'nav.download': '下载',
+      'hero.pillBadge': 'Windows 应用',
+      'hero.pillText': '适用于你的群组与频道',
+      'hero.h1': '把 Telegram 群里的<span class="accent">每一个视频</span>都下载下来。',
+      'hero.lede': '支持断点续传、自动去重，专为 TB 级归档而生——不是下完一个算一个的临时工具。',
+      'hero.download': '下载 Windows 版',
+      'hero.buy': '购买 Pro — $24.99',
+      'hero.note': '含免费版 <span>·</span> Windows 10/11 <span>·</span> 无需账号即可试用',
+      'mock.groupName': ' — 课程归档群',
+      'mock.downloading': '下载中',
+      'mock.library': '任务库',
+      'side.all': '全部任务',
+      'side.downloading': '下载中',
+      'side.queued': '排队中',
+      'side.done': '已完成',
+      'side.failed': '失败',
+      'side.skipped': '已跳过',
+      'mock.saveTo': '保存到',
+      'mock.diskFree': '共 4 TB，剩余 1.84 TB',
+      'task.t1meta': '2.41 GB · 已下载 1.98 GB',
+      'task.t2meta': '4.07 GB · 已下载 2.32 GB',
+      'task.t3meta': '1.63 GB · 已下载 0.39 GB',
+      'task.t4meta': '2.88 GB · 排队等待中',
+      'task.queuedLabel': '排队中',
+      'task.t5meta': '1.92 GB · 已保存到 D:\\TG Archive',
+      'task.doneLabel': '已完成',
+      'task.t6meta': '6.15 GB · 连接中断 — 将自动重试',
+      'task.retryLabel': '已加入重试队列',
+      'task.t7meta': '已在归档中 — 已跳过',
+      'task.dupLabel': '重复文件',
+      'status.completed': '<b>4,850</b> 已完成',
+      'status.queued': '<b>297</b> 排队中',
+      'status.skipped': '<b>138</b> 个重复已跳过',
+      'status.eta': '预计还需 <b>2 小时 14 分</b>',
+      'mock.caption': '一个群、5,300 个视频、一个队列——合上笔记本再打开，它会从上次停下的地方继续。',
+      'features.eyebrow': '功能',
+      'features.h2': '为整个归档而建，不只是下一个文件',
+      'features.p': '浏览器插件一次只能存一个视频，标签页一关就前功尽弃。ChannelVault 是桌面下载器，只专注一件事：把整个群可靠地搬到你的硬盘上。',
+      'f1.h3': '真正的断点续传',
+      'f1.p': '每个文件都分块下载，进度持续记录在磁盘上。断电、关软件、重启 Windows——下次启动都从最后一个字节继续，而不是从零开始。一个 6&nbsp;GB 的视频下到 90% 时中断，那 90% 还在。',
+      'f1.resumeRow': '83% · 重启后续传',
+      'f1.legendKept': '重启前已下载的部分',
+      'f1.legendNow': '正在下载',
+      'f2.h3': '绝不重复下载',
+      'f2.p': '本地登记表记住你保存过的每一条消息。几个月后重新扫描同一个群，只下载新增内容——重复项在下载第一个字节之前就被跳过。',
+      'f3.h3': '对账报告',
+      'f3.p': '下载开始前，先扫描群组并与你的归档比对，精确列出还缺哪些。你确认差集——不多下，也不少下。',
+      'f3.found': '群内共找到',
+      'f3.onDisk': '已在磁盘上',
+      'f3.new': '待下载新增',
+      'f4.h3': '应对数千个任务',
+      'f4.p': '为五位数任务量设计的队列。按状态筛选、整批暂停与恢复、并行下载跑满带宽，窗口依然流畅不卡。',
+      'f5.h3': '你的账号，你的硬盘',
+      'f5.p': 'ChannelVault 用你自己的 Telegram 会话登录，会话只存在你的电脑上。没有中转服务器、不上传任何东西，你和文件之间没有第三方。',
+      'f6.h3': '尊重内容保护',
+      'f6.p': '开启内容保护的群组会被识别并跳过——绝不绕过。ChannelVault 只保存 Telegram 本就允许你保存的内容。',
+      'how.eyebrow': '使用方法',
+      'how.h2': '三步，从安装到归档',
+      'how.p': '不用命令行、不用脚本、不用 Docker。会用 Telegram，就会用 ChannelVault。',
+      's1.h3': '申请一个免费的 api_id',
+      's1.p': 'Telegram 要求每个第三方应用都使用免费的 <code>api_id</code>。内置向导会带你在 <code>my.telegram.org</code> 上完成申请——大约一分钟，只需一次，密钥只保存在你的电脑上。',
+      's2.h3': '扫描你的群组',
+      's2.p': '选一个群组或频道开始扫描。先看到对账报告：共有多少视频、你已经有多少、具体会下载哪些。',
+      's3.h3': '让它自己跑',
+      's3.p': '启动队列，最小化到托盘。下周回来重新扫描，增量同步只会下载新增加的内容。',
+      'pricing.eyebrow': '价格',
+      'pricing.h2': '免费版够归档，Pro 版更快',
+      'pricing.p': '免费版是完整的下载器，不是带每日上限的演示版。Pro 一次买断——永远没有订阅。',
+      'pricing.note': '一次付费，永久使用。没有订阅，没有续费提醒。',
+      'plan.freeName': '免费版',
+      'plan.freeSub': '归档一个群所需的全部功能。',
+      'plan.free1': '同时下载 <b>1</b> 个',
+      'plan.free2': '完整的群组与频道扫描',
+      'plan.free3': '对账报告',
+      'plan.free4': '断点续传与自动去重',
+      'plan.free5': '无每日上限、无水印',
+      'plan.freeBtn': '免费下载',
+      'plan.badge': '一次买断',
+      'plan.proSub': '适合 TB 级归档与每周同步。',
+      'plan.once': '一次性',
+      'plan.pro1': '<b>5</b> 个并行下载',
+      'plan.pro2': '增量同步——只下新视频',
+      'plan.pro3': '包含免费版全部功能',
+      'plan.pro4': '优先支持',
+      'plan.pro5': '终身免费更新',
+      'faq.eyebrow': '常见问题',
+      'faq.h2': '有问必答，不绕弯子',
+      'q1.q': '怎么申请 api_id？为什么需要它？',
+      'q1.p1': 'Telegram 要求每个第三方应用用免费的 <code>api_id</code> 和 <code>api_hash</code> 表明身份，在 <code>my.telegram.org</code> 按用户发放。这是 Telegram 管理第三方应用、而不是一禁了之的方式。',
+      'q1.p2': 'ChannelVault 的设置向导会打开正确的页面，告诉你具体要复制什么。整个过程约一分钟，只需做一次，密钥保存在本地——永远不会发给我们。',
+      'q2.q': '我的 Telegram 账号会被封吗？',
+      'q2.p1': 'ChannelVault 使用 Telegram 官方客户端 API——和桌面版用的是同一套——只下载你账号已加入的群组和频道。它会控制请求节奏，Telegram 要求放缓（FloodWait）时自动退避，而不是硬冲服务器。',
+      'q2.p2': '话虽如此，没有任何第三方工具能承诺零风险。最容易引起注意的是全天候极端量下载，内置限速功能就是为此存在的。合理使用限速，你就是在按 API 设计的方式使用它。',
+      'q3.q': '能下载开启内容保护的群吗？',
+      'q3.p1': '不能——这是有意为之。如果群组或频道开启了内容保护，ChannelVault 会识别出来、告诉你并跳过。我们不绕过 Telegram 的保护机制；声称能绕过的工具，是在拿你的账号冒险。',
+      'q4.q': '下载到一半中断了怎么办？',
+      'q4.p1': '什么都不会丢。文件分块下载，进度持续写入磁盘，崩溃、重启或断网后都从最后一个完成的块继续——几个 GB 的大视频也一样。失败的任务会自动重试，并一直留在失败列表里直到成功。',
+      'q5.q': '退款政策是怎样的？',
+      'q5.p1': 'Pro 提供 30 天无理由退款。如果 ChannelVault 在你的环境里用不了，购买后 30 天内发邮件给我们，全额退款——没有挽留话术。免费版没有时间限制，你可以先验证一切正常再付一分钱。',
+      'q6.q': '我的会话或数据会被上传吗？',
+      'q6.p1': '不会。你的 Telegram 会话、api_id、下载登记表和文件都只存在你的电脑上。ChannelVault 直接与 Telegram 服务器通信，中间没有 ChannelVault 的云。除了 Telegram，唯一的联网请求是 Pro 的授权验证。',
+      'cta.h2': '你的归档，只差一次扫描。',
+      'cta.p': '下载免费版，指向一个群，亲眼看看对账报告。',
+      'foot.tagline': '为整个 Telegram 群而生的桌面下载器——断点续传、自动去重、TB 级就绪。',
+      'foot.product': '产品',
+      'foot.support': '支持',
+      'foot.buyPro': '购买 Pro',
+      'foot.disclaimer': 'ChannelVault 是独立工具，与 Telegram 无隶属、背书或赞助关系。只下载你有权保存的内容，并遵守你所在群组与频道的规则。开启内容保护的群组会被跳过，绝不绕过。',
+      'toast.buy': '结账还没上线——Pro 将售价 $24.99，一次买断。',
+      'toast.download': 'Windows 版下载还没上线——请稍后再来看看。'
+    }
+  };
+
+  var HEADINGS = {
+    en: {
+      all:        ['All tasks',   '5,300 videos · 1.21 TB total'],
+      downloading:['Downloading', '3 active · 86.4 MB/s combined'],
+      queued:     ['Queued',      '297 waiting'],
+      done:       ['Completed',   '4,850 saved to D:\\TG Archive'],
+      failed:     ['Failed',      '12 tasks · automatic retry on'],
+      skipped:    ['Skipped',     '138 duplicates already on disk']
+    },
+    zh: {
+      all:        ['全部任务', '5,300 个视频 · 共 1.21 TB'],
+      downloading:['下载中',   '3 个进行中 · 合计 86.4 MB/s'],
+      queued:     ['排队中',   '297 个等待中'],
+      done:       ['已完成',   '4,850 个已保存到 D:\\TG Archive'],
+      failed:     ['失败',     '12 个任务 · 已开启自动重试'],
+      skipped:    ['已跳过',   '138 个重复已在磁盘上']
+    }
+  };
+
+  var lang = 'en';
+  var currentFilter = 'all';
+  var heading = document.getElementById('taskHeading');
+  var sub = document.getElementById('taskSub');
+
+  function renderHeading(){
+    var h = HEADINGS[lang][currentFilter];
+    heading.textContent = h[0];
+    sub.textContent = h[1];
+  }
+
+  function applyLang(next){
+    lang = next;
+    var dict = I18N[lang];
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = dict['meta.title'];
+    var metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute('content', dict['meta.desc']);
+    var mock = document.getElementById('appMockup');
+    if (mock) mock.setAttribute('aria-label', dict['mock.aria']);
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      var v = dict[el.getAttribute('data-i18n')];
+      if (v != null) el.textContent = v;
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(function(el){
+      var v = dict[el.getAttribute('data-i18n-html')];
+      if (v != null) el.innerHTML = v;
+    });
+    document.querySelectorAll('[data-lang-btn]').forEach(function(btn){
+      var on = btn.getAttribute('data-lang-btn') === lang;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    renderHeading();
+  }
+
+  document.querySelectorAll('[data-lang-btn]').forEach(function(btn){
+    btn.addEventListener('click', function(){ applyLang(btn.getAttribute('data-lang-btn')); });
+  });
+
+  // Animate progress bars in the app mockup
+  var bars = document.querySelectorAll('.progress i[data-w]');
+  requestAnimationFrame(function(){
+    setTimeout(function(){
+      bars.forEach(function(b){ b.style.width = b.getAttribute('data-w') + '%'; });
+    }, 250);
+  });
+
+  // Sidebar filter demo
+  var items = document.querySelectorAll('#sideItems .side-item');
+  var tasks = document.querySelectorAll('#taskList .task');
+  items.forEach(function(item){
+    item.addEventListener('click', function(){
+      items.forEach(function(i){ i.classList.remove('active'); });
+      item.classList.add('active');
+      currentFilter = item.getAttribute('data-filter');
+      tasks.forEach(function(t){
+        t.hidden = !(currentFilter === 'all' || t.getAttribute('data-status') === currentFilter);
+      });
+      renderHeading();
+    });
+  });
+
+  // Placeholder download / buy buttons
+  var toast = document.getElementById('toast');
+  var toastTimer = null;
+  document.querySelectorAll('[data-placeholder]').forEach(function(el){
+    el.addEventListener('click', function(e){
+      e.preventDefault();
+      toast.textContent = I18N[lang][el.getAttribute('data-placeholder') === 'buy' ? 'toast.buy' : 'toast.download'];
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 3400);
+    });
+  });
+})();
+</script>
+</body>
+</html>
