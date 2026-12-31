@@ -378,7 +378,7 @@
         </a>
         <a class="btn btn-ghost" href="#" data-placeholder="buy" data-i18n="hero.buy">Get the license — $24.99</a>
       </div>
-      <p class="hero-note" data-i18n-html="hero.note">100 free downloads every day <span>·</span> Windows 10/11 <span>·</span> No account needed to try</p>
+      <p class="hero-note" data-i18n-html="hero.note">50 free downloads every day <span>·</span> Windows 10/11 <span>·</span> No account needed to try</p>
 
       <!-- App mockup -->
       <div class="mockup-zone">
@@ -615,7 +615,7 @@
       <div class="sec-head center">
         <div class="eyebrow" data-i18n="pricing.eyebrow">Pricing</div>
         <h2 data-i18n="pricing.h2">Free every day. Unlimited with a license.</h2>
-        <p data-i18n="pricing.p">Every day includes 100 free downloads — the full downloader, not a demo. One license removes the limit for good. No subscription, ever.</p>
+        <p data-i18n="pricing.p">Every day includes 50 free downloads — the full downloader, not a demo. One license removes the limit for good. No subscription, ever.</p>
       </div>
       <div class="pricing">
         <article class="plan">
@@ -623,7 +623,7 @@
           <p class="plan-sub" data-i18n="plan.freeSub">The full downloader, with a daily quota.</p>
           <div class="price">$0</div>
           <ul>
-            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg><span data-i18n-html="plan.free1"><b>100</b> downloads every day</span></li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg><span data-i18n-html="plan.free1"><b>50</b> downloads every day</span></li>
             <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg><span data-i18n="plan.free2">Full group &amp; channel scanning</span></li>
             <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg><span data-i18n="plan.free3">Reconciliation report</span></li>
             <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg><span data-i18n="plan.free4">True resume &amp; deduplication</span></li>
@@ -708,6 +708,14 @@
             <p data-i18n="q6.p1">No. Your Telegram session, your api_id, your download registry, and your files all live on your PC. ChannelVault talks directly to Telegram's servers; there is no ChannelVault cloud in between. The only network check besides Telegram is license validation.</p>
           </div>
         </details>
+        <details>
+          <summary><span data-i18n="q7.q">Downloads start fast but slow down over WiFi?</span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg>
+          </summary>
+          <div class="faq-body">
+            <p data-i18n="q7.p1">This is usually the WiFi adapter's power saving. (1) Device Manager → your wireless adapter → Advanced: set Power Saving Mode (or Transmit Power) to Maximum Performance. (2) Power Management tab: uncheck "Allow the computer to turn off this device to save power". (3) If present, set MIMO Power Save Mode to "No SMPS" and Preferred Band to "Prefer 5 GHz band". Wired Ethernet avoids the issue entirely.</p>
+          </div>
+        </details>
       </div>
     </div>
   </section>
@@ -781,7 +789,7 @@
       'hero.lede': 'Resumable, deduplicated, and built for terabyte-sized archives — not one-off saves.',
       'hero.download': 'Download for Windows',
       'hero.buy': 'Get the license — $24.99',
-      'hero.note': '100 free downloads every day <span>·</span> Windows 10/11 <span>·</span> No account needed to try',
+      'hero.note': '50 free downloads every day <span>·</span> Windows 10/11 <span>·</span> No account needed to try',
       'mock.groupName': ' — Course Archive Group',
       'mock.downloading': 'Downloading',
       'mock.library': 'Library',
@@ -854,11 +862,11 @@
       'nav.extension': 'Extension',
       'pricing.eyebrow': 'Pricing',
       'pricing.h2': 'Free every day. Unlimited with a license.',
-      'pricing.p': 'Every day includes 100 free downloads — the full downloader, not a demo. One license removes the limit for good. No subscription, ever.',
+      'pricing.p': 'Every day includes 50 free downloads — the full downloader, not a demo. One license removes the limit for good. No subscription, ever.',
       'pricing.note': 'Pay once, keep it forever. No subscription, no renewal reminders.',
       'plan.freeName': 'Free',
       'plan.freeSub': 'The full downloader, with a daily quota.',
-      'plan.free1': '<b>100</b> downloads every day',
+      'plan.free1': '<b>50</b> downloads every day',
       'plan.free2': 'Full group & channel scanning',
       'plan.free3': 'Reconciliation report',
       'plan.free4': 'True resume & deduplication',
@@ -888,6 +896,8 @@
       'q5.p1': 'The license comes with a 30-day money-back guarantee. If ChannelVault doesn\u2019t work for your setup, email us within 30 days of purchase and we\u2019ll refund you in full — no exit interview, no retention script. The free daily quota lets you verify everything works before paying a cent.',
       'q6.q': 'Is my session or data uploaded anywhere?',
       'q6.p1': 'No. Your Telegram session, your api_id, your download registry, and your files all live on your PC. ChannelVault talks directly to Telegram\u2019s servers; there is no ChannelVault cloud in between. The only network check besides Telegram is license validation.',
+      'q7.q': 'Downloads start fast but slow down over WiFi?',
+      'q7.p1': 'This is usually the WiFi adapter\u2019s power saving. (1) Device Manager → your wireless adapter → Advanced: set Power Saving Mode (or Transmit Power) to Maximum Performance. (2) Power Management tab: uncheck "Allow the computer to turn off this device to save power". (3) If present, set MIMO Power Save Mode to "No SMPS" and Preferred Band to "Prefer 5 GHz band". Wired Ethernet avoids the issue entirely.',
       'cta.h2': 'Your archive is one scan away.',
       'cta.p': 'Download the free version, point it at a group, and see the reconciliation report for yourself.',
       'foot.tagline': 'The desktop downloader for whole Telegram groups — resumable, deduplicated, terabyte-ready.',
@@ -913,7 +923,7 @@
       'hero.lede': '支持断点续传、自动去重，专为 TB 级归档而生——不是下完一个算一个的临时工具。',
       'hero.download': '下载 Windows 版',
       'hero.buy': '购买授权 — $24.99',
-      'hero.note': '每天免费下载 100 个 <span>·</span> Windows 10/11 <span>·</span> 无需账号即可试用',
+      'hero.note': '每天免费下载 50 个 <span>·</span> Windows 10/11 <span>·</span> 无需账号即可试用',
       'mock.groupName': ' — 课程归档群',
       'mock.downloading': '下载中',
       'mock.library': '任务库',
@@ -986,11 +996,11 @@
       'nav.extension': '浏览器插件',
       'pricing.eyebrow': '价格',
       'pricing.h2': '每天免费，授权后不限量',
-      'pricing.p': '每天包含 100 个免费下载额度——是完整的下载器，不是演示版。一个授权永久解除上限。永远没有订阅。',
+      'pricing.p': '每天包含 50 个免费下载额度——是完整的下载器，不是演示版。一个授权永久解除上限。永远没有订阅。',
       'pricing.note': '一次付费，永久使用。没有订阅，没有续费提醒。',
       'plan.freeName': '免费版',
       'plan.freeSub': '完整下载器，带每日额度。',
-      'plan.free1': '每天可下载 <b>100</b> 个',
+      'plan.free1': '每天可下载 <b>50</b> 个',
       'plan.free2': '完整的群组与频道扫描',
       'plan.free3': '对账报告',
       'plan.free4': '断点续传与自动去重',
@@ -1020,6 +1030,8 @@
       'q5.p1': '授权提供 30 天无理由退款。如果 ChannelVault 在你的环境里用不了，购买后 30 天内发邮件给我们，全额退款——没有挽留话术。每天的免费额度可以让你先验证一切正常再付一分钱。',
       'q6.q': '我的会话或数据会被上传吗？',
       'q6.p1': '不会。你的 Telegram 会话、api_id、下载登记表和文件都只存在你的电脑上。ChannelVault 直接与 Telegram 服务器通信，中间没有 ChannelVault 的云。除了 Telegram，唯一的联网请求是授权验证。',
+      'q7.q': '用 WiFi 下载，速度越下越慢？',
+      'q7.p1': '多半是无线网卡的省电策略在限速。① 设备管理器 → 无线网卡 → 高级：把「电源节省模式」（或发射功率）设为最高性能；② 电源管理选项卡：取消勾选「允许计算机关闭此设备以节约电源」；③ 如有 MIMO 节能模式设为「无 SMPS」，首选频带设为「首选 5GHz 频带」。有条件直接插网线可完全避免。',
       'cta.h2': '你的归档，只差一次扫描。',
       'cta.p': '下载免费版，指向一个群，亲眼看看对账报告。',
       'foot.tagline': '为整个 Telegram 群而生的桌面下载器——断点续传、自动去重、TB 级就绪。',
